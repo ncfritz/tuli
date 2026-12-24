@@ -16,7 +16,7 @@ secure storage, certificate trust) behind small adapters. Each phase ends
 in a build that installs on the Cube and a sign-off against
 [signoff.md](signoff.md).
 
-Design: canvas to come (one board per screen below).
+Design: canvas https://claude.ai/artifact/Su4g62bfa4vWDQ3ec8LgvS (Home, Book detail, Player, Who's listening?, Trust this CA, Series detail; the rail and cover components).
 
 | Phase | Delivers                                                                                              | Depends on | Sign-off flows |
 | ----- | ----------------------------------------------------------------------------------------------------- | ---------- | -------------- |
