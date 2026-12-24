@@ -97,3 +97,19 @@ prove the app on the device.
 6. [Claude] `scripts/build-apk --release` makes a signed APK whose version
    is the git tag; it installs over the debug build's data after an
    uninstall.
+
+## T5 — Listening stats
+
+1. [Neil] Your listening, Month: the month's time, streak and books
+   finished match ABS's web stats for the same user.
+2. [Neil] Listen 10 minutes on the TV and 10 in SoundLeaf, then open
+   Your listening: today shows 20 minutes, split 10 and 10 by device.
+3. [Neil] Move along the per-day chart: each bar's day and value show in
+   the header; Week, Month, Year and All time each redraw it.
+4. [Neil] Listening sessions: both sessions are listed with their device;
+   This TV keeps only Tuli's; choosing one opens its book.
+5. [Neil] Year in listening for 2026 shows the year's hours, books
+   finished and top five; ‹ 2025 shows last year.
+6. [Claude] `core`'s tests cover ranges, streaks across a missed day and a
+   time-zone boundary, and device shares.
+7. [Neil] VoiceView on: the chart's bars read their day and minutes.

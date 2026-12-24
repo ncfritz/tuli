@@ -16,7 +16,7 @@ secure storage, certificate trust) behind small adapters. Each phase ends
 in a build that installs on the Cube and a sign-off against
 [signoff.md](signoff.md).
 
-Design: canvas https://claude.ai/artifact/Su4g62bfa4vWDQ3ec8LgvS (Home, Book detail, Player, Who's listening?, Trust this CA, Series detail; the rail and cover components).
+Design: canvas https://claude.ai/artifact/Su4g62bfa4vWDQ3ec8LgvS (Home, Book detail, Player, Who's listening?, Trust this CA, Series detail, Themes, Your listening, Listening sessions, Year in listening; the rail, cover and backdrop components).
 
 | Phase | Delivers                                                                                              | Depends on | Sign-off flows |
 | ----- | ----------------------------------------------------------------------------------------------------- | ---------- | -------------- |
@@ -25,7 +25,8 @@ Design: canvas https://claude.ai/artifact/Su4g62bfa4vWDQ3ec8LgvS (Home, Book det
 | 2     | Browse: the rail, Home shelves, Library, Series, Authors, Collections, Search, Book detail             | 1          | T2             |
 | 3     | Playback: play sessions synced to ABS, the player, chapters, speed, sleep, remote keys, background    | 2          | T3             |
 | 4     | TV polish: the ambient now-playing screen, bookmarks, settings, VoiceView, budgets, release builds    | 3          | T4             |
-| Later | A Vega OS app; podcasts; downloads; listening stats; editing collections and playlists; a PIN a user  |            |                |
+| 5     | Listening stats: your listening, listening sessions, year in listening                                | 2, 3       | T5             |
+| Later | A Vega OS app; podcasts; downloads; editing collections and playlists; a PIN a user                    |            |                |
 
 Phase 3's first step (the player adapter on the Cube) is the risky one:
 run it as a spike during phase 0 if anything about `@rntp/player` on
@@ -50,6 +51,17 @@ From Neil, 2026-12-24:
   Tuli lets the user trust one in the app; it is not baked in at build
   time.
 - **Minerva project `TULI`**, in Software, outside the Olympus product.
+
+From Neil, later on 2026-12-24, after the first screens:
+
+- **Frosted glass over abstract backdrops.** Panels, the rail, buttons and
+  the now-playing strip are translucent white glass with a blur. Behind
+  them sits one subtle abstract backdrop (soft colour fields, faint contour
+  lines, grain) in a few layouts. **Colour themes** recolour the backdrop
+  and set the accent: Ember, Tide, Moss and Dusk to start, chosen per
+  profile. The accent marks what is active; focus stays a white ring.
+- **Listening stats** move from Later into the plan as phase 5, built only
+  on what ABS already records, so they cover every device.
 
 ## Where the code goes
 
@@ -89,8 +101,13 @@ Fire OS 7 (Android 9, API 28).
 4. **Packages in place.** `packages/abs`, `packages/core`, `packages/ui`
    exist with their builds and a first test each, and the app imports from
    all three.
-5. **Theme and focus primitives.** Dark theme tokens sized for 10 feet
-   (type scale, spacing, focus ring, safe area of 5% each side at 1080p);
+5. **Theme and focus primitives.** Tokens sized for 10 feet (type scale,
+   spacing, focus ring, safe area of 5% each side at 1080p); the glass
+   surface (fill, border, blur); the `Backdrop` (colour fields, contour
+   lines, grain, three layouts) and the four themes, each a base colour,
+   four field colours and an accent, switchable at run time. Check the blur
+   costs nothing noticeable on the Cube, with a plain translucent fallback
+   if it does;
    `Focusable`, `Rail`, `Shelf` (horizontal, remembers its focused card)
    and `Grid` (virtualised, with D-pad paging). A gallery screen in debug
    builds shows each one.
@@ -139,8 +156,8 @@ Fire OS 7 (Android 9, API 28).
    sequence, authors, collections, search, and cover URLs at a requested
    width. Types for each, and tests against recorded responses.
 2. **The rail and shell.** A left rail that collapses to icons: Home,
-   Library, Series, Authors, Collections, Search, then Settings and the
-   profile's avatar. Back from a top-level screen focuses the rail; Back
+   Library, Series, Authors, Collections, Stats, Search, then Settings and
+   the profile's avatar. Stats opens a placeholder until phase 5. Back from a top-level screen focuses the rail; Back
    from the rail asks before leaving the app.
 3. **Home.** ABS's own shelves in its order: Continue Listening (with
    progress bars), Continue Series, Recently Added, Listen Again,
@@ -212,7 +229,8 @@ Fire OS 7 (Android 9, API 28).
    with the chapter and time); list, play from and delete them in the
    chapters overlay's Bookmarks tab. They are ABS's bookmarks, so they
    show in other clients.
-3. **Settings.** Skip intervals (10, 15, 30, 45, 60 seconds), default
+3. **Settings.** The profile's theme (with a live preview of the
+   backdrop), skip intervals (10, 15, 30, 45, 60 seconds), default
    speed, sleep default, the ambient delay, profiles and servers, trusted
    CAs, and About (version, licences).
 4. **VoiceView.** Every focusable element has a label; the player's
@@ -224,20 +242,52 @@ Fire OS 7 (Android 9, API 28).
    APKs from `scripts/build-apk --release`, a version from the git tag,
    and a short install guide in the README for people sideloading it.
 
+## Phase 5 — Listening stats
+
+Everything here comes from ABS's own records of listening, so time spent
+in SoundLeaf or the web app counts the same as time on the TV.
+
+1. **The ABS client's stats reads.** The user's listening stats
+   (`/api/me/listening-stats`: totals, seconds by day, by day of the week,
+   today, recent sessions) and the paged listening sessions
+   (`/api/me/listening-sessions`), with types and tests against recorded
+   responses. Sums for a range, the day streak and the best streak, top
+   authors, genres and narrators, and each device's share are worked out in
+   `core` from those, with tests (a missed day ends a streak; days follow
+   the profile's time zone).
+2. **Your listening.** Stats on the rail opens it. A Week / Month / Year /
+   All time switch; four totals (the range's time with the change on the
+   one before, the day streak with the best, books finished this year,
+   today split by device); a minutes-per-day bar chart for the range, whose
+   focused bar shows its day and value in the chart's header; and the
+   range's top authors with bars. **Listening sessions ›** opens the list.
+3. **Listening sessions.** A table of sessions, newest first: the book and
+   chapters, the device (Tuli's own sessions marked in the accent), when,
+   and time listened. Filters: All devices, This TV, Other devices. Pages
+   in as you scroll; choosing a row opens the book.
+4. **Year in listening.** From Your listening in Year: the year's hours,
+   books finished, longest streak and Tuli's share; the five most listened
+   books; top genres; hours by month with the busiest marked; the
+   favourite narrator. Earlier years from a year switch.
+5. **Charts on the TV.** Bars drawn with plain views (no chart library),
+   one hue from the theme's accent, a recessive grid, and a label on each
+   bar for VoiceView ("Tuesday, 48 minutes"). Empty ranges say so instead
+   of drawing a flat chart.
+
 ## Commands
 
 | Command                    | Why                                                        | Phases     |
 | -------------------------- | ---------------------------------------------------------- | ---------- |
-| `Bash(pnpm install:*)`     | Install the workspace's dependencies                       | 0–4        |
-| `Bash(pnpm check:*)`       | Typecheck, lint and test the workspace                     | 0–4        |
-| `Bash(pnpm --filter:*)`    | Build or test one package                                  | 0–4        |
+| `Bash(pnpm install:*)`     | Install the workspace's dependencies                       | 0–5        |
+| `Bash(pnpm check:*)`       | Typecheck, lint and test the workspace                     | 0–5        |
+| `Bash(pnpm --filter:*)`    | Build or test one package                                  | 0–5        |
 | `Bash(npx @react-native-community/cli init:*)` | Scaffold `apps/firetv` from the react-native-tvos template | 0 |
-| `Bash(./gradlew assembleDebug:*)` | Build the debug APK                                 | 0–4        |
-| `Bash(./gradlew assembleRelease:*)` | Build the release APK                             | 4          |
-| `Bash(adb connect:*)`      | Reach the Cube over the network                            | 0–4        |
-| `Bash(adb install:*)`      | Install the APK on the Cube                                | 0–4        |
-| `Bash(adb logcat:*)`       | Read the app's logs from the Cube                          | 0–4        |
-| `Bash(adb shell am start:*)` | Start the app on the Cube                                | 0–4        |
+| `Bash(./gradlew assembleDebug:*)` | Build the debug APK                                 | 0–5        |
+| `Bash(./gradlew assembleRelease:*)` | Build the release APK                             | 4–5        |
+| `Bash(adb connect:*)`      | Reach the Cube over the network                            | 0–5        |
+| `Bash(adb install:*)`      | Install the APK on the Cube                                | 0–5        |
+| `Bash(adb logcat:*)`       | Read the app's logs from the Cube                          | 0–5        |
+| `Bash(adb shell am start:*)` | Start the app on the Cube                                | 0–5        |
 
 ## Later
 
@@ -245,7 +295,6 @@ Fire OS 7 (Android 9, API 28).
   API, once there is a Vega device to test on or the Cube moves to Vega.
 - Podcasts from ABS podcast libraries.
 - Downloads for offline listening.
-- Listening stats from ABS.
 - Creating and editing collections and playlists.
 - A PIN on a profile.
 - The Amazon Appstore, if Tuli is ever offered to others that way.
