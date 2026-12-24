@@ -283,7 +283,7 @@ in SoundLeaf or the web app counts the same as time on the TV.
 | `Bash(pnpm --filter:*)`    | Build or test one package                                  | 0–5        |
 | `Bash(npx @react-native-community/cli init:*)` | Scaffold `apps/firetv` from the react-native-tvos template | 0 |
 | `Bash(./gradlew assembleDebug:*)` | Build the debug APK                                 | 0–5        |
-| `Bash(./gradlew assembleRelease:*)` | Build the release APK                             | 4–5        |
+| `Bash(./gradlew assembleRelease:*)` | Build the release APK                             | 4          |
 | `Bash(adb connect:*)`      | Reach the Cube over the network                            | 0–5        |
 | `Bash(adb install:*)`      | Install the APK on the Cube                                | 0–5        |
 | `Bash(adb logcat:*)`       | Read the app's logs from the Cube                          | 0–5        |
